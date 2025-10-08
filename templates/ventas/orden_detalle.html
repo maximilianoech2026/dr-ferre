@@ -1,0 +1,39 @@
+﻿{% extends 'tienda/base.html' %}
+
+{% block title %}Orden {{ orden.codigo }} - Dr. Ferre{% endblock %}
+
+{% block content %}
+<section class='orden-detalle'>
+    <h2>Orden {{ orden.codigo }}</h2>
+    <p>Documento: {{ orden.tipo_doc }}</p>
+    <p>Estado: {{ orden.estado }}</p>
+    <p>Creada: {{ orden.creada_en|date:'d/m/Y H:i' }}</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in orden.items.all %}
+                <tr>
+                    <td>{{ item.producto.nombre }}</td>
+                    <td>{{ item.cantidad }}</td>
+                    <td>${{ item.precio_unitario }}</td>
+                    <td>${{ item.subtotal }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class='totales'>
+        <p>Neto: ${{ orden.neto }}</p>
+        <p>IVA: ${{ orden.iva }}</p>
+        <p>Total: ${{ orden.total }}</p>
+    </div>
+    <a href='{% url 'ventas:historial' %}' class='btn secundario'>Volver al historial</a>
+</section>
+{% endblock %}
+

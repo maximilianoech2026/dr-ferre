@@ -1,0 +1,30 @@
+.catalogo {
+    max-width: 1200px;
+    margin: 2rem auto;
+}
+
+.catalogo-filtros {
+    background: var(--card-bg);
+    padding: 1rem;
+    border-radius: var(--radius);
+    box-shadow: 0 10px 24px rgba(74, 10, 177, 0.74);
+    margin-bottom: 1.5rem;
+    color: #222;
+}
+
+.catalogo-filtros form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    align-items: end;
+}
+
+.catalogo-filtros select,
+.catalogo-filtros input {
+    width: 100%;
+    padding: 0.6rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text-main);
+}

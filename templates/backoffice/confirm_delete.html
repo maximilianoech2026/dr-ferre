@@ -1,0 +1,22 @@
+﻿{% extends 'backoffice/base_backoffice.html' %}
+
+{% block title %}Confirmar eliminacion{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{% url 'backoffice:dashboard' %}">Panel</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Confirmar</li>
+{% endblock %}
+
+{% block content %}
+<div class="card bg-dark border border-danger">
+    <div class="card-body">
+        <h5 class="card-title">¿Eliminar este registro?</h5>
+        <p class="card-text">{{ obj }}</p>
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">Eliminar</button>
+            <a class="btn btn-outline-light" href="{% url volver %}">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'backoffice/base_backoffice.html' %}
+{% load static %}
+
+{% block title %}Productos - Panel vendedor{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{% url 'backoffice:dashboard' %}">Panel</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'vendedor:panel' %}">Panel vendedor</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Productos</li>
+{% endblock %}
+
+{% block content %}
+<div class="card bg-dark border border-secondary mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Gestión de productos</h5>
+        <a href="{% url 'vendedor:producto_nuevo' %}" class="btn btn-success">Nuevo producto</a>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-2 g-md-3 align-items-end mb-3">
+            <div class="col-sm-6 col-md-4">
+                <label for="busqueda" class="form-label">Buscar</label>
+                <input type="text" id="busqueda" name="q" value="{{ termino }}" class="form-control" placeholder="Nombre o SKU">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-light">Filtrar</button>
+            </div>
+        </form>
+        <div class="table-responsive">
+            <table class="table table-dark table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Nombre</th>
+                        <th>Stock</th>
+                        <th>Precio</th>
+                        <th>Activo</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in productos %}
+                        <tr>
+                            <td>{{ producto.sku }}</td>
+                            <td>{{ producto.nombre }}</td>
+                            <td>{{ producto.stock_actual }}</td>
+                            <td>${{ producto.precio_clp }}</td>
+                            <td>{{ producto.activo|yesno:'Sí,No' }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'vendedor:producto_editar' producto.pk %}" class="btn btn-sm btn-outline-light">Editar</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="text-center text-muted">Sin productos registrados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

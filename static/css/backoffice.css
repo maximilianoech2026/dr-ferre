@@ -1,0 +1,184 @@
+body {
+    background: #0f4dac;
+    color: #f5f5f5;
+    font-family: "Montserrat", Arial, sans-serif;
+}
+
+a {
+    color: inherit;
+}
+
+.sidebar {
+    min-height: 100vh;
+    background: linear-gradient(180deg, rgba(8, 10, 15, 0.96) 0%, rgba(6, 8, 12, 0.96) 100%);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 2rem 1.5rem;
+}
+
+.sidebar h4 {
+    font-weight: 600;
+}
+
+.sidebar small {
+    color: rgba(245, 245, 245, 0.65);
+}
+
+.sidebar nav a {
+    color: #ffffff !important;
+    text-decoration: none;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a:focus {
+    background: rgba(4, 170, 109, 0.18);
+    color: #04aa6d;
+    transform: translateX(4px);
+}
+
+.sidebar nav a.active {
+    background: rgba(4, 170, 109, 0.25);
+    color: #2bffbd;
+    box-shadow: inset 0 0 0 1px rgba(4, 170, 109, 0.35);
+}
+
+main {
+    background: #11141a;
+    min-height: 100vh;
+    padding: 2.5rem;
+}
+
+main h1,
+main h2,
+main h3,
+main h4 {
+    color: #ffffff;
+}
+
+.card {
+    background: rgba(17, 22, 29, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 16px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+    color: #e6e6e6;
+}
+
+.table> :not(caption)>*>* {
+    background-color: transparent;
+    color: #f5f5f5;
+}
+
+.table thead th {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.table tbody tr:hover {
+    background: rgba(4, 170, 109, 0.08);
+}
+
+.badge {
+    border-radius: 999px;
+    padding: 0.45rem 0.75rem;
+}
+
+.breadcrumb {
+    --bs-breadcrumb-divider-color: rgba(255, 255, 255, 0.35);
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.breadcrumb .breadcrumb-item+.breadcrumb-item::before {
+    color: rgba(255, 255, 255, 0.35);
+}
+
+.breadcrumb a {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.alert {
+    border-radius: 12px;
+    border: none;
+    padding: 0.9rem 1.1rem;
+}
+
+.alert-success {
+    background: rgba(29, 185, 140, 0.16);
+    color: #17d3a2;
+}
+
+.alert-warning {
+    background: rgba(255, 193, 7, 0.16);
+    color: #ffdd87;
+}
+
+.alert-danger {
+    background: rgba(220, 53, 69, 0.16);
+    color: #ff7b8a;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #04aa6d, #038f5a);
+    border: none;
+    box-shadow: 0 12px 24px rgba(4, 170, 109, 0.35);
+}
+
+.btn-outline-light {
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #f5f5f5;
+}
+
+.btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.table-dark {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
+    --bs-table-hover-bg: rgba(4, 170, 109, 0.08);
+}
+
+.form-control,
+.form-select,
+.form-check-input {
+    background: rgba(12, 17, 23, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f5f5f5;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.2rem rgba(4, 170, 109, 0.25);
+    border-color: rgba(4, 170, 109, 0.55);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #04aa6d !important;
+}
+
+@media (max-width: 991.98px) {
+    .sidebar {
+        min-height: auto;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    main {
+        padding: 1.5rem;
+    }
+}
+
+
+.text-muted {
+    color: #adb5bd !important;
+}
+
+/* Breadcrumb: fuerza color del item activo (ej. "Panel") */
+.breadcrumb .breadcrumb-item.active {
+    color: #04aa6d !important;
+}

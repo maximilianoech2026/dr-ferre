@@ -1,0 +1,32 @@
+﻿{% extends 'tienda/base.html' %}
+
+{% block title %}Desbloqueo - Dr. Ferre{% endblock %}
+
+{% block content %}
+<section class='auth-form'>
+    <h2>Desbloquear cuenta</h2>
+    <p>Resuelve la siguiente suma para restablecer tu acceso.</p>
+    <div class='desafio'>
+        <span>{{ a }}</span>
+        <span>+</span>
+        <span>{{ b }}</span>
+    </div>
+    <form method='post'>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class='campo'>
+            {{ form.respuesta.label_tag }}
+            {{ form.respuesta }}
+        </div>
+        <div class='campo'>
+            {{ form.nueva_password.label_tag }}
+            {{ form.nueva_password }}
+        </div>
+        <div class='campo'>
+            {{ form.confirmar_password.label_tag }}
+            {{ form.confirmar_password }}
+        </div>
+        <button type='submit' class='btn primario'>Restablecer</button>
+    </form>
+</section>
+{% endblock %}

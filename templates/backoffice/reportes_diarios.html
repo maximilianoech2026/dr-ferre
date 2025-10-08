@@ -1,0 +1,126 @@
+﻿{% extends 'backoffice/base_backoffice.html' %}
+
+{% block title %}Reportes diarios{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{% url 'backoffice:dashboard' %}">Panel</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Reportes</li>
+{% endblock %}
+
+{% block content %}
+<div class="card bg-dark border border-secondary mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label" for="fecha">Fecha</label>
+                <input type="date" class="form-control" id="fecha" name="fecha" value="{{ fecha|date:'Y-m-d' }}">
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-success" type="submit">Actualizar</button>
+            </div>
+            <div class="col-md-3">
+                <a class="btn btn-outline-light" href="{% url 'backoffice:reporte_diario_csv' %}?fecha={{ fecha|date:'Y-m-d' }}">Exportar CSV</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-dark border border-primary-subtle h-100">
+            <div class="card-body">
+                <h6>Total ordenes</h6>
+                <p class="display-6">{{ resumen.total_ordenes }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-dark border border-success-subtle h-100">
+            <div class="card-body">
+                <h6>Neto</h6>
+                <p class="display-6">${{ resumen.neto }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-dark border border-warning-subtle h-100">
+            <div class="card-body">
+                <h6>IVA</h6>
+                <p class="display-6">${{ resumen.iva }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-dark border border-secondary h-100">
+            <div class="card-body">
+                <h6>Total</h6>
+                <p class="display-6">${{ resumen.total }}</p>
+                <p class="text-muted mb-0">Canceladas: {{ resumen.canceladas }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card bg-dark border border-secondary mb-4">
+    <div class="card-header">Top productos</div>
+    <div class="table-responsive">
+        <table class="table table-dark table-striped mb-0">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Monto</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in resumen.top %}
+                    <tr>
+                        <td>{{ item.producto__nombre }}</td>
+                        <td>{{ item.cantidad }}</td>
+                        <td>${{ item.monto }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3" class="text-center text-muted">Sin ventas en la fecha seleccionada.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card bg-dark border border-secondary">
+    <div class="card-header">Ultimas ordenes</div>
+    <div class="table-responsive">
+        <table class="table table-dark table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Codigo</th>
+                    <th>Cliente</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for orden in resumen.ordenes %}
+                    <tr>
+                        <td>{{ orden.codigo }}</td>
+                        <td>
+                            {% if orden.cliente %}
+                                {{ orden.cliente.nombre }} {{ orden.cliente.apellido }}
+                            {% elif orden.usuario_cliente %}
+                                {{ orden.usuario_cliente.get_full_name|default:orden.usuario_cliente.username }}
+                            {% else %}
+                                Anonimo
+                            {% endif %}
+                        </td>
+                        <td>${{ orden.total }}</td>
+                        <td>{{ orden.estado }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted">Sin ordenes.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

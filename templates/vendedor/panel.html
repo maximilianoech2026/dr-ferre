@@ -1,0 +1,105 @@
+{% extends 'backoffice/base_backoffice.html' %}
+{% load static %}
+
+{% block title %}Panel vendedor - Dr. Ferre{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{% url 'backoffice:dashboard' %}">Panel</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Panel vendedor</li>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 bg-dark border border-secondary">
+            <div class="card-body">
+                <h6 class="text-uppercase text-muted mb-2">Productos</h6>
+                <p class="display-6 mb-0">{{ productos_total }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 bg-dark border border-danger-subtle">
+            <div class="card-body">
+                <h6 class="text-uppercase text-muted mb-2">Stock bajo</h6>
+                <p class="display-6 mb-0">{{ productos_stock_bajo }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 bg-dark border border-secondary">
+            <div class="card-body">
+                <h6 class="text-uppercase text-muted mb-2">Ordenes</h6>
+                <p class="display-6 mb-0">{{ metricas.total_ordenes }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 bg-dark border border-success-subtle">
+            <div class="card-body">
+                <h6 class="text-uppercase text-muted mb-2">Total ventas</h6>
+                <p class="display-6 mb-0">${{ metricas.total_ventas }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card bg-dark border border-secondary mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Ordenes recientes</h5>
+        <a href="{% url 'vendedor:ordenes' %}" class="btn btn-sm btn-outline-light">Ver todas</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Codigo</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for orden in ordenes_recientes %}
+                    <tr>
+                        <td>{{ orden.codigo }}</td>
+                        <td>{{ orden.creada_en|date:'d/m/Y H:i' }}</td>
+                        <td>{{ orden.estado }}</td>
+                        <td>${{ orden.total }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted">Sin movimientos.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if vendedores %}
+<div class="card bg-dark border border-secondary">
+    <div class="card-header">Vendedores registrados</div>
+    <div class="table-responsive">
+        <table class="table table-dark table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Telefono</th>
+                    <th>Fecha registro</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for perfil in vendedores %}
+                    <tr>
+                        <td>{{ perfil.user.get_full_name|default:perfil.user.username }}</td>
+                        <td>{{ perfil.user.email|default:'-' }}</td>
+                        <td>{{ perfil.telefono|default:'-' }}</td>
+                        <td>{{ perfil.creado|date:'d/m/Y H:i' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

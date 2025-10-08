@@ -1,0 +1,44 @@
+﻿{% extends 'tienda/base.html' %}
+{% load static %}
+
+{% block title %}{{ producto.nombre }} - Dr. Ferre{% endblock %}
+
+{% block extra_css %}
+    <link rel='stylesheet' href='{% static "css/products.css" %}'>
+    <link rel='stylesheet' href='{% static "css/producto.css" %}'>
+{% endblock %}
+
+{% block content %}
+<section class='detalle-producto'>
+    <div class='detalle-imagen'>
+        <img src="{% if producto.imagen %}{{ producto.imagen.url }}{% else %}{% static 'img/placeholder.jpg' %}{% endif %}" alt='{{ producto.nombre }}'>
+    </div>
+    <div class='detalle-info'>
+        <h2>{{ producto.nombre }}</h2>
+        <p class='detalle-precio'>${{ producto.precio_clp }}</p>
+        <p class='detalle-descripcion'>{{ producto.descripcion }}</p>
+        <p class='detalle-stock {% if producto.stock_bajo %}stock-bajo{% endif %}'>Stock actual: {{ producto.stock_actual }}</p>
+        <button class='btn primario agregar-carrito' data-producto='{{ producto.id }}'>Agregar al carrito</button>
+    </div>
+</section>
+
+<section class='relacionados'>
+    <h3>Productos relacionados</h3>
+    <div class='relacionados-grid'>
+        {% for item in relacionados %}
+            <article class='card-producto'>
+                <img src="{% if item.imagen %}{{ item.imagen.url }}{% else %}{% static 'img/placeholder.jpg' %}{% endif %}" alt='{{ item.nombre }}'>
+                <h4>{{ item.nombre }}</h4>
+                <p>${{ item.precio_clp }}</p>
+                <div class='card-acciones'>
+                    <a href='{{ item.get_absolute_url }}' class='btn secundario'>Ver detalle</a>
+                    <button class='btn agregar-carrito' data-producto='{{ item.id }}'>Agregar</button>
+                </div>
+            </article>
+        {% empty %}
+            <p>No hay productos relacionados.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+

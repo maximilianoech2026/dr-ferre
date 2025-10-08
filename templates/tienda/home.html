@@ -1,0 +1,74 @@
+﻿{% extends 'tienda/base.html' %}
+{% load static %}
+
+{% block title %}Inicio - Dr. Ferre{% endblock %}
+
+{% block extra_css %}
+    <link rel='stylesheet' href='{% static "css/products.css" %}'>
+    <link rel='stylesheet' href='{% static "css/home.css" %}'>
+{% endblock %}
+
+{% block content %}
+<section class='slider'>
+    <div class='slider-track' id='sliderTrack'>
+        {% for producto in destacados %}
+            <article class='producto{% if forloop.first %} active{% endif %}' data-sku='{{ producto.sku }}' data-id='{{ producto.id }}'>
+                <div class='producto-imagen' style="background-image: url('{% if producto.imagen %}{{ producto.imagen.url }}{% else %}{% static 'img/placeholder.jpg' %}{% endif %}');"></div>
+                <div class='producto-info'>
+                    <h2>{{ producto.nombre }}</h2>
+                    <p>${{ producto.precio_clp }}</p>
+                    <button class='btn primario agregar-carrito' data-producto='{{ producto.id }}'>Agregar al carrito</button>
+                </div>
+            </article>
+        {% empty %}
+            <p class='slider-vacio'>No hay productos destacados.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class='acciones'>
+    <a href='{% url 'tienda:catalogo' %}' class='btn secundario'>Ver catalogo completo</a>
+</section>
+
+<section class='ofertas'>
+    <h3>Ofertas de la semana</h3>
+    <div class='ofertas-grid'>
+        {% for producto in ofertas %}
+            <article class='oferta'>
+                <div class='oferta-imagen'>
+                    <img src="{% if producto.imagen %}{{ producto.imagen.url }}{% else %}{% static 'img/placeholder.jpg' %}{% endif %}" alt='{{ producto.nombre }}'>
+                </div>
+                <div class='oferta-info'>
+                    <h4>{{ producto.nombre }}</h4>
+                    <p class='precio'>${{ producto.precio_clp }}</p>
+                    <button class='btn agregar-carrito' data-producto='{{ producto.id }}'>Agregar</button>
+                </div>
+            </article>
+        {% empty %}
+            <p>No hay ofertas disponibles.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% if resultados is not None %}
+<section class='busqueda'>
+    <h3>Resultados para "{{ termino }}"</h3>
+    <div class='resultado-grid'>
+        {% for producto in resultados %}
+            <article class='card-producto'>
+                <img src="{% if producto.imagen %}{{ producto.imagen.url }}{% else %}{% static 'img/placeholder.jpg' %}{% endif %}" alt='{{ producto.nombre }}'>
+                <h4>{{ producto.nombre }}</h4>
+                <p>${{ producto.precio_clp }}</p>
+                <div class='card-acciones'>
+                    <a href='{{ producto.get_absolute_url }}' class='btn secundario'>Ver detalle</a>
+                    <button class='btn agregar-carrito' data-producto='{{ producto.id }}'>Agregar</button>
+                </div>
+            </article>
+        {% empty %}
+            <p>Sin coincidencias.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+

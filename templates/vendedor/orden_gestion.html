@@ -1,0 +1,51 @@
+{% extends 'backoffice/base_backoffice.html' %}
+{% load static %}
+
+{% block title %}Gestión orden {{ orden.codigo }} - Panel vendedor{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{% url 'backoffice:dashboard' %}">Panel</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'vendedor:panel' %}">Panel vendedor</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'vendedor:ordenes' %}">Órdenes</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ orden.codigo }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="card bg-dark border border-secondary">
+    <div class="card-header d-flex justify-content-between flex-wrap gap-2">
+        <div>
+            <h5 class="mb-1">Orden {{ orden.codigo }}</h5>
+            <small class="text-muted">Creada el {{ orden.creada_en|date:'d/m/Y H:i' }}</small>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-secondary text-uppercase">{{ orden.estado }}</span>
+        </div>
+    </div>
+    <div class="card-body">
+        <p class="mb-1"><strong>Cliente:</strong>
+            {% if orden.cliente %}
+                {{ orden.cliente.nombre }} {{ orden.cliente.apellido }} ({{ orden.cliente.email|default:'sin correo' }})
+            {% elif orden.usuario_cliente %}
+                {{ orden.usuario_cliente.get_full_name|default:orden.usuario_cliente.username }} ({{ orden.usuario_cliente.email|default:'sin correo' }})
+            {% else %}
+                Anónimo
+            {% endif %}
+        </p>
+        <p class="mb-4"><strong>Total:</strong> ${{ orden.total }}</p>
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div class="col-md-4">
+                <label class="form-label" for="{{ form.estado.id_for_label }}">{{ form.estado.label }}</label>
+                {{ form.estado.as_widget(attrs={'class': 'form-select'}) }}
+                {% for error in form.estado.errors %}
+                    <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <div class="col-12 d-flex justify-content-end">
+                <button type="submit" class="btn btn-success">Actualizar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang='es'>
+
+<head>
+    <meta charset='utf-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>{% block title %}Dr. Ferre{% endblock %}</title>
+    <link rel='stylesheet' href='{% static "css/base.css" %}'>
+    <link rel='stylesheet' href='{% static "css/modal.css" %}'>
+    {% block extra_css %}{% endblock %}
+    <link rel='preconnect' href='https://fonts.googleapis.com'>
+    <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+    <link href='https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap' rel='stylesheet'>
+</head>
+
+<body>
+    <header class='navbar'>
+        <div class='logo'>
+            <a href='{% url "tienda:home" %}'>Dr. Ferre</a>
+        </div>
+        <form method='get' action='{% url "tienda:catalogo" %}' class='search-form'>
+            <input type='text' name='q' placeholder='Buscar productos' value='{{ termino|default:"" }}'>
+            <button type='submit'>Buscar</button>
+        </form>
+        <nav class='nav-links'>
+            <div class='dropdown'>
+                <button id='catalogoBtn'>Catalogo</button>
+                <div id='catalogoMenu' class='dropdown-content'>
+                    {% for categoria in categorias_globales %}
+                    <a href='{% url "tienda:categoria_detalle" categoria.slug %}' data-slug='{{ categoria.slug }}'>{{ categoria.nombre }}</a>
+                    {% empty %}
+                    <span class='dropdown-empty'>Sin categorias</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% if user.is_authenticated %}
+            <span class='nav-user'>Hola, {{ user.first_name|default:user.username }}</span>
+            {% if user.is_superuser or user.perfil.rol == 'ADMIN' or user.perfil.rol == 'VENDEDOR' %}
+            <a href='{% url "backoffice:dashboard" %}'>Back Office</a>
+            {% endif %}
+            <a href='{% url "ventas:historial" %}'>Mis compras</a>
+            <a href='{% url "cuentas:logout" %}'>Cerrar sesion</a>
+            {% else %}
+            <button type='button' id='loginBtn'>Iniciar sesion</button>
+            <a href='{% url "cuentas:registro" %}' class='registro-link'>Registrarme</a>
+            {% endif %}
+            <button class='carrito-btn' id='carritoBtn'>Carrito <span id='carrito-contador'>{{
+                    carrito_total_items|default:0 }}</span></button>
+        </nav>
+    </header>
+
+    <main>
+        {% if messages %}
+        <div class='alertas'>
+            {% for message in messages %}
+            <div class='alerta {{ message.tags }}'>{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class='footer'>
+        <div class='footer-info'>
+            <div>
+                <h4>Dr. Ferre</h4>
+                <p>Ferreteria local con soluciones profesionales y hogar.</p>
+            </div>
+            <div>
+                <h4>Contacto</h4>
+                <p>Telefono: +56 2 2345 6789</p>
+                <p>Correo: contacto@drferre.cl</p>
+            </div>
+            <div>
+                <h4>Atencion</h4>
+                <p>Lunes a Viernes: 09:00 - 19:00</p>
+                <p>Sabado: 10:00 - 15:00</p>
+            </div>
+            <div>
+                <h4>Redes</h4>
+                <p>@drferre_cl</p>
+                <p>#DoctorFerre</p>
+            </div>
+        </div>
+        <div class='footer-bar'>
+            <small>(c) {% now 'Y' %} Dr. Ferre. Todos los derechos reservados.</small>
+        </div>
+    </footer>
+
+    <div id='carrito-popup' class='carrito-popup'>
+        <div class='carrito-contenido'>
+            <div class='carrito-header'>
+                <h3>Tu Carrito</h3>
+                <button id='cerrarCarrito' class='cerrar-btn'>&times;</button>
+            </div>
+            <table class='carrito-tabla'>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Total</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id='carrito-items'></tbody>
+            </table>
+            <div class='carrito-total'>
+                <p>Total (IVA incluido): <span id='carrito-total'></span></p>
+            </div>
+            <div class='carrito-acciones'>
+                <button id='comprarCarrito' class='btn primario'>Comprar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id='login-modal' class='modal'>
+        <div class='modal-contenido'>
+            <button class='cerrar-btn' id='cerrarLogin'>&times;</button>
+            <h3>Ingresar</h3>
+            <form method='post' action='{% url "cuentas:login" %}' id='loginForm'>
+                {% csrf_token %}
+                <label for='id_username'>Correo</label>
+                <input type='email' name='username' id='id_username' required>
+                <label for='id_password'>Contrase&ntilde;a</label>
+                <input type='password' name='password' id='id_password' required>
+                <button type='submit' class='btn primario'>Ingresar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        window.DRFerre = {
+            csrfToken: '{{ csrf_token }}',
+            endpoints: {
+                agregar: '{% url "ventas:carrito_agregar" %}',
+                actualizar: '{% url "ventas:carrito_actualizar" %}',
+                eliminar: '{% url "ventas:carrito_eliminar" %}',
+                resumen: '{% url "ventas:carrito_resumen" %}',
+                checkout: '{% url "ventas:checkout" %}',
+            }
+        };
+    </script>
+    <script src='{% static "js/app.js" %}'></script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>
+

@@ -1,0 +1,25 @@
+﻿{% extends 'tienda/base.html' %}
+
+{% block title %}Registro - Dr. Ferre{% endblock %}
+
+{% block content %}
+<section class='auth-form'>
+    <h2>Crear cuenta cliente</h2>
+    <form method='post'>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class='form-grid'>
+            {% for field in form %}
+                <div class='campo'>
+                    <label for='{{ field.id_for_label }}'>{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <span class='error'>{{ field.errors|join:', ' }}</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        <button type='submit' class='btn primario'>Registrarme</button>
+    </form>
+</section>
+{% endblock %}

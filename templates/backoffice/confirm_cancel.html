@@ -1,0 +1,25 @@
+﻿{% extends 'backoffice/base_backoffice.html' %}
+
+{% block title %}Cancelar orden{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{% url 'backoffice:dashboard' %}">Panel</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'backoffice:ordenes_list' %}">Ordenes</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'backoffice:orden_detalle' orden.codigo %}">{{ orden.codigo }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Cancelar</li>
+{% endblock %}
+
+{% block content %}
+<div class="card bg-dark border border-danger">
+    <div class="card-body">
+        <h5 class="card-title">Confirmar cancelacion</h5>
+        <p>Se revertira el stock de los productos.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">Cancelar orden</button>
+            <a class="btn btn-outline-light" href="{% url 'backoffice:orden_detalle' orden.codigo %}">Volver</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

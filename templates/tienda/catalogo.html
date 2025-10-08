@@ -1,0 +1,53 @@
+﻿{% extends 'tienda/base.html' %}
+{% load static %}
+
+{% block title %}Catalogo - Dr. Ferre{% endblock %}
+
+{% block extra_css %}
+    <link rel='stylesheet' href='{% static "css/products.css" %}'>
+    <link rel='stylesheet' href='{% static "css/catalog.css" %}'>
+{% endblock %}
+
+{% block content %}
+<section class='catalogo'>
+    <div class='catalogo-filtros'>
+        <form method='get'>
+            <label for='catalogo-categoria'>Categoria</label>
+            <select name='categoria' id='catalogo-categoria'>
+                <option value=''>Todas</option>
+                {% for categoria in categorias %}
+                    <option value='{{ categoria.slug }}' {% if categoria.slug == categoria_slug %}selected{% endif %}>{{ categoria.nombre }}</option>
+                {% endfor %}
+            </select>
+            <label for='catalogo-buscar'>Buscar</label>
+            <input type='text' id='catalogo-buscar' name='q' value='{{ termino }}' placeholder='Ej: taladro'>
+            <button type='submit' class='btn primario'>Filtrar</button>
+        </form>
+    </div>
+    <div class='catalogo-grid'>
+        {% for producto in productos %}
+            <article class='card-producto'>
+                <img src="{% if producto.imagen %}{{ producto.imagen.url }}{% else %}{% static 'img/placeholder.jpg' %}{% endif %}" alt='{{ producto.nombre }}'>
+                <h4>{{ producto.nombre }}</h4>
+                <p class='precio'>${{ producto.precio_clp }}</p>
+                <div class='card-acciones'>
+                    <a href='{{ producto.get_absolute_url }}' class='btn secundario'>Detalle</a>
+                    <button class='btn agregar-carrito' data-producto='{{ producto.id }}'>Agregar</button>
+                </div>
+            </article>
+        {% empty %}
+            <p class='catalogo-vacio'>No hay productos para mostrar.</p>
+        {% endfor %}
+    </div>
+    <div class='paginacion'>
+        {% if productos.has_previous %}
+            <a href='?page={{ productos.previous_page_number }}{% if categoria_slug %}&categoria={{ categoria_slug }}{% endif %}{% if termino %}&q={{ termino }}{% endif %}'>&laquo; Anterior</a>
+        {% endif %}
+        <span>Pagina {{ productos.number }} de {{ productos.paginator.num_pages }}</span>
+        {% if productos.has_next %}
+            <a href='?page={{ productos.next_page_number }}{% if categoria_slug %}&categoria={{ categoria_slug }}{% endif %}{% if termino %}&q={{ termino }}{% endif %}'>Siguiente &raquo;</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,40 @@
+{% extends 'backoffice/base_backoffice.html' %}
+{% load static %}
+
+{% block title %}{% if producto %}Editar{% else %}Nuevo{% endif %} producto - Panel vendedor{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{% url 'backoffice:dashboard' %}">Panel</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'vendedor:panel' %}">Panel vendedor</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'vendedor:productos' %}">Productos</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{% if producto %}Editar{% else %}Nuevo{% endif %}</li>
+{% endblock %}
+
+{% block content %}
+<div class="card bg-dark border border-secondary">
+    <div class="card-header">
+        <h5 class="mb-0">{% if producto %}Editar{% else %}Nuevo{% endif %} producto</h5>
+    </div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data" class="row g-3">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <div class="col-md-6">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field.as_widget(attrs={'class': 'form-control'}) }}
+                    {% if field.help_text %}
+                        <div class="form-text">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            <div class="col-12 d-flex justify-content-end">
+                <button type="submit" class="btn btn-success">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

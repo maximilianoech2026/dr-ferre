@@ -1,0 +1,214 @@
+﻿{% extends 'tienda/base.html' %}
+{% load static %}
+
+{% block title %}Checkout - Dr. Ferre{% endblock %}
+
+{% block extra_css %}
+    <link rel='stylesheet' href='{% static "css/checkout.css" %}'>
+{% endblock %}
+
+{% block content %}
+<section class='checkout'>
+    <h2>Confirmar compra</h2>
+    <div class='checkout-grid'>
+        <div class='checkout-form'>
+            <form id='formulario-pago' method='post'>
+                {% csrf_token %}
+                <section class='datos'>
+                    <h3>Datos del comprador</h3>
+                    <label for='nombre'>Nombres:</label>
+                    <input type='text' id='nombre' name='nombres' maxlength='{{ form.nombres.field.max_length }}' value='{{ form.nombres.value|default_if_none:"" }}' required>
+                    {% if form.nombres.errors %}<p class='error'>{{ form.nombres.errors.0 }}</p>{% endif %}
+
+                    <label for='apellidos'>Apellidos:</label>
+                    <input type='text' id='apellidos' name='apellidos' maxlength='{{ form.apellidos.field.max_length }}' value='{{ form.apellidos.value|default_if_none:"" }}' required>
+                    {% if form.apellidos.errors %}<p class='error'>{{ form.apellidos.errors.0 }}</p>{% endif %}
+
+                    <label for='rut'>RUT:</label>
+                    <input type='text' id='rut' name='rut' placeholder='12.345.678-9' maxlength='{{ form.rut.field.max_length }}' value='{{ form.rut.value|default_if_none:"" }}' required>
+                    {% if form.rut.errors %}<p class='error'>{{ form.rut.errors.0 }}</p>{% endif %}
+
+                    <label for='correo'>Correo:</label>
+                    <input type='email' id='correo' name='correo' placeholder='example@gmail.com' maxlength='{{ form.correo.field.max_length }}' value='{{ form.correo.value|default_if_none:"" }}' required>
+                    {% if form.correo.errors %}<p class='error'>{{ form.correo.errors.0 }}</p>{% endif %}
+
+                    <label for='telefono'>Teléfono:</label>
+                    <input type='tel' id='telefono' name='telefono' placeholder='9 55677821' maxlength='{{ form.telefono.field.max_length }}' value='{{ form.telefono.value|default_if_none:"" }}' required>
+                    {% if form.telefono.errors %}<p class='error'>{{ form.telefono.errors.0 }}</p>{% endif %}
+                </section>
+
+                <div class='envio'>
+                    <section>
+                        <h3>Tipo de envío</h3>
+                        <div class='opciones-envio'>
+                            <input type='radio' id='envio_retiro' name='envio' value='retiro' {% if form.envio.value != 'despacho' %}checked{% endif %} required>
+                            <label for='envio_retiro'>Retiro en tienda</label>
+
+                            <input type='radio' id='envio_despacho' name='envio' value='despacho' {% if form.envio.value == 'despacho' %}checked{% endif %}>
+                            <label for='envio_despacho'>Despacho</label>
+                        </div>
+                        {% if form.envio.errors %}<p class='error'>{{ form.envio.errors.0 }}</p>{% endif %}
+
+                        <section id='direccion_despacho' {% if form.envio.value != 'despacho' %}style='display:none;'{% endif %}>
+                            <h4>Dirección de envío</h4>
+                            <input type='text' id='direccion' name='direccion' placeholder='Calle, número' value='{{ form.direccion.value|default_if_none:"" }}'>
+                            {% if form.direccion.errors %}<p class='error'>{{ form.direccion.errors.0 }}</p>{% endif %}
+
+                            <select id='region' name='region' data-selected='{{ form.region.value|default:"" }}'>
+                                <option value=''>Selecciona una región</option>
+                            </select>
+                            {% if form.region.errors %}<p class='error'>{{ form.region.errors.0 }}</p>{% endif %}
+
+                            <select id='comuna' name='comuna' data-selected='{{ form.comuna.value|default:"" }}'>
+                                <option value=''>Selecciona una comuna</option>
+                            </select>
+                            {% if form.comuna.errors %}<p class='error'>{{ form.comuna.errors.0 }}</p>{% endif %}
+
+                            <button type='button' id='buscar-mapa' onclick='cargarMapa()'>Buscar en el mapa</button>
+
+                            <iframe id='iframe_mapa' width='100%' height='400' style='border:0; margin-top: 15px;' allowfullscreen='' loading='lazy' referrerpolicy='no-referrer-when-downgrade'></iframe>
+                        </section>
+                    </section>
+                </div>
+
+                <section class='metodo_pago'>
+                    <h3>Tipo de pago</h3>
+                    <div class='opciones-pago'>
+                        <input type='radio' id='pago_credito' name='pago' value='credito' {% if form.pago.value == 'credito' %}checked{% endif %} required>
+                        <label for='pago_credito'>Tarjeta de crédito</label><br>
+
+                        <input type='radio' id='pago_debito' name='pago' value='debito' {% if form.pago.value == 'debito' %}checked{% endif %}>
+                        <label for='pago_debito'>Tarjeta de débito</label><br>
+
+                        <input type='radio' id='pago_transferencia' name='pago' value='transferencia' {% if form.pago.value == 'transferencia' %}checked{% endif %}>
+                        <label for='pago_transferencia'>Transferencia bancaria</label>
+                    </div>
+                    {% if form.pago.errors %}<p class='error'>{{ form.pago.errors.0 }}</p>{% endif %}
+                </section>
+
+                <section class='documento'>
+                    <h3>Documento tributario</h3>
+                    {{ form.tipo_doc }}
+                    {% if form.tipo_doc.errors %}<p class='error'>{{ form.tipo_doc.errors.0 }}</p>{% endif %}
+                </section>
+
+                <section class='notas-adicionales'>
+                    <h3>Notas adicionales</h3>
+                    {{ form.notas }}
+                    {% if form.notas.errors %}<p class='error'>{{ form.notas.errors.0 }}</p>{% endif %}
+                </section>
+
+                <div class='contenedor-boton'>
+                    <div id='inputs-carrito'>
+                        {% for item in resumen.items %}
+                            <input type='hidden' name='producto_{{ item.producto_id }}' value='{{ item.cantidad }}'>
+                        {% endfor %}
+                    </div>
+                    <button type='submit'>Pagar</button>
+                </div>
+            </form>
+        </div>
+
+        <div class='checkout-carrito'>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in resumen.items %}
+                        <tr>
+                            <td>{{ item.nombre }}</td>
+                            <td>{{ item.cantidad }}</td>
+                            <td>${{ item.subtotal }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class='totales'>
+                <p>Total (IVA incluido): ${{ resumen.total }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script id='regiones-data' type='application/json'>{{ regiones_json|safe }}</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const envioRadios = document.querySelectorAll('input[name="envio"]');
+        const direccionDespacho = document.getElementById('direccion_despacho');
+        const regionSelect = document.getElementById('region');
+        const comunaSelect = document.getElementById('comuna');
+        const iframeMapa = document.getElementById('iframe_mapa');
+        const regionesData = JSON.parse(document.getElementById('regiones-data').textContent);
+
+        function poblarRegiones() {
+            const seleccionado = regionSelect.dataset.selected;
+            Object.keys(regionesData).forEach(function (region) {
+                const option = document.createElement('option');
+                option.value = region;
+                option.textContent = region;
+                if (region === seleccionado) {
+                    option.selected = true;
+                }
+                regionSelect.appendChild(option);
+            });
+        }
+
+        function poblarComunas(region, seleccionada) {
+            comunaSelect.innerHTML = '';
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = 'Selecciona una comuna';
+            comunaSelect.appendChild(placeholder);
+            if (!region || !regionesData[region]) {
+                return;
+            }
+            regionesData[region].forEach(function (comuna) {
+                const option = document.createElement('option');
+                option.value = comuna;
+                option.textContent = comuna;
+                if (comuna === seleccionada) {
+                    option.selected = true;
+                }
+                comunaSelect.appendChild(option);
+            });
+        }
+
+        function toggleDireccion() {
+            const seleccionado = document.querySelector('input[name="envio"]:checked');
+            if (seleccionado && seleccionado.value === 'despacho') {
+                direccionDespacho.style.display = 'block';
+            } else {
+                direccionDespacho.style.display = 'none';
+            }
+        }
+
+        envioRadios.forEach(function (radio) {
+            radio.addEventListener('change', toggleDireccion);
+        });
+        toggleDireccion();
+
+        poblarRegiones();
+        poblarComunas(regionSelect.value || regionSelect.dataset.selected, comunaSelect.dataset.selected);
+
+        regionSelect.addEventListener('change', function () {
+            poblarComunas(regionSelect.value, '');
+        });
+
+        window.cargarMapa = function () {
+            const direccion = document.getElementById('direccion').value;
+            const region = regionSelect.value;
+            const comuna = comunaSelect.value;
+            const query = [direccion, comuna, region, 'Chile'].filter(Boolean).join(', ');
+            if (!query.trim()) {
+                return;
+            }
+            iframeMapa.src = 'https://www.google.com/maps?q=' + encodeURIComponent(query) + '&output=embed';
+        };
+    });
+</script>
+{% endblock %}

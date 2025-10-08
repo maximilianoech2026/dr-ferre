@@ -1,0 +1,193 @@
+﻿{% extends 'backoffice/base_backoffice.html' %}
+
+{% block title %}Crear orden{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{% url 'backoffice:dashboard' %}">Panel</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'backoffice:ordenes_list' %}">Ordenes</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Crear</li>
+{% endblock %}
+
+{% block content %}
+<div class="card bg-dark border border-secondary">
+    <div class="card-body">
+        <form method="post" id="orden-form">
+            {% csrf_token %}
+            <div class="row g-3 mb-4">
+                {{ form.non_field_errors }}
+                <div class="col-md-4">
+                    <label class="form-label">Cliente</label>
+                    {{ form.cliente }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Usuario cliente (opcional)</label>
+                    {{ form.usuario_cliente }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Documento</label>
+                    {{ form.tipo_doc }}
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Estado</label>
+                    {{ form.estado }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Notas</label>
+                    {{ form.notas }}
+                </div>
+            </div>
+
+            <hr class="text-secondary">
+
+            <div class="row g-2 align-items-end mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Producto</label>
+                    <select id="producto-select" class="form-select">
+                        {% for producto in productos %}
+                            <option value="{{ producto.pk }}" data-precio="{{ producto.precio_clp }}">{{ producto.nombre }} ({{ producto.sku }}) - ${{ producto.precio_clp }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Cantidad</label>
+                    <input type="number" id="cantidad-input" class="form-control" min="1" value="1">
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-success w-100" type="button" id="agregar-item">Agregar</button>
+                </div>
+                <div class="col-md-2">
+                    <div class="alert alert-secondary py-2 mb-0" id="info-total">Total: $0</div>
+                </div>
+            </div>
+
+            <div class="table-responsive mb-3">
+                <table class="table table-dark table-hover" id="items-table">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio</th>
+                            <th>Subtotal</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            {{ form.items }}
+            <div class="d-flex gap-2">
+                <button class="btn btn-success" type="submit">Generar orden</button>
+                <a class="btn btn-outline-light" href="{% url 'backoffice:ordenes_list' %}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const productos = new Map();
+    {% for producto in productos %}
+        productos.set('{{ producto.pk }}', {
+            id: '{{ producto.pk }}',
+            nombre: '{{ producto.nombre|escapejs }}',
+            precio: {{ producto.precio_clp }},
+            sku: '{{ producto.sku }}'
+        });
+    {% endfor %}
+
+    const itemsInput = document.getElementById('{{ form.items.id_for_label }}');
+    const tableBody = document.querySelector('#items-table tbody');
+    const totalBadge = document.getElementById('info-total');
+    const items = [];
+
+    try {
+        if (itemsInput.value) {
+            const stored = JSON.parse(itemsInput.value);
+            stored.forEach(entry => {
+                const data = productos.get(String(entry.producto));
+                if (data) {
+                    items.push({
+                        id: String(entry.producto),
+                        nombre: data.nombre,
+                        precio: data.precio,
+                        cantidad: parseInt(entry.cantidad || 1, 10),
+                    });
+                }
+            });
+        }
+    } catch (err) {
+        console.warn('No se pudo restaurar items del formulario', err);
+    }
+
+    function render() {
+        tableBody.innerHTML = '';
+        let total = 0;
+        items.forEach((item, index) => {
+            const subtotal = item.precio * item.cantidad;
+            total += subtotal;
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${item.nombre}</td>
+                <td>${item.cantidad}</td>
+                <td>${item.precio}</td>
+                <td>${subtotal}</td>
+                <td><button type="button" class="btn btn-sm btn-outline-danger" data-index="${index}">Quitar</button></td>
+            `;
+            tableBody.appendChild(row);
+        });
+        itemsInput.value = JSON.stringify(items.map(item => ({producto: item.id, cantidad: item.cantidad})));
+        totalBadge.textContent = `Total: ${total}`;
+    }
+
+    document.getElementById('agregar-item').addEventListener('click', () => {
+        const select = document.getElementById('producto-select');
+        const cantidadInput = document.getElementById('cantidad-input');
+        const productoId = select.value;
+        const cantidad = parseInt(cantidadInput.value || '1', 10);
+        if (!productoId || cantidad <= 0) {
+            alert('Seleccione un producto y cantidad valida.');
+            return;
+        }
+        const data = productos.get(productoId);
+        const existing = items.find(item => item.id === productoId);
+        if (existing) {
+            existing.cantidad += cantidad;
+        } else {
+            items.push({
+                id: productoId,
+                nombre: data.nombre,
+                precio: data.precio,
+                cantidad: cantidad,
+            });
+        }
+        cantidadInput.value = 1;
+        render();
+    });
+
+    tableBody.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-index]');
+        if (!button) return;
+        const index = parseInt(button.getAttribute('data-index'), 10);
+        items.splice(index, 1);
+        render();
+    });
+
+    document.getElementById('orden-form').addEventListener('submit', (event) => {
+        if (!items.length) {
+            event.preventDefault();
+            alert('Debe agregar al menos un producto.');
+        }
+    });
+
+    render();
+})();
+</script>
+{% endblock %}
+
+
+
+
+

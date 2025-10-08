@@ -1,0 +1,107 @@
+.slider {
+    position: relative;
+    overflow: hidden;
+    max-width: 1200px;
+    margin: 2rem auto;
+    border-radius: var(--radius);
+    box-shadow: 0 20px 36px rgba(204, 4, 4, 0.801);
+    background: var(--surface-alt);
+}
+
+.slider-track {
+    display: flex;
+    transition: transform 0.6s ease;
+}
+
+.producto {
+    min-width: 100%;
+    display: flex;
+    min-height: 320px;
+    color: #fff;
+    position: relative;
+}
+
+.producto-imagen {
+    flex: 1;
+    background-size: cover;
+    background-position: center;
+    filter: brightness(0.7);
+}
+
+.producto-info {
+    position: absolute;
+    bottom: 30px;
+    left: 40px;
+    max-width: 400px;
+}
+
+.producto-info h2 {
+    margin: 0 0 0.5rem;
+    font-size: 2rem;
+}
+
+.producto-info p {
+    font-size: 1.2rem;
+    margin: 0 0 1rem;
+}
+
+.ofertas {
+    max-width: 1200px;
+    margin: 0 auto 2rem;
+}
+
+.ofertas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.5rem;
+}
+
+.oferta {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(185, 4, 4, 0.747);
+    transition: transform 0.2s ease;
+    color: #be0e0e;
+}
+
+.oferta:hover {
+    transform: translateY(-6px);
+}
+
+.oferta-imagen img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+}
+
+.oferta-info {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+@media (max-width: 900px) {
+    .producto-info {
+        left: 20px;
+        bottom: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+    .slider {
+        border-radius: 0;
+    }
+
+    .producto {
+        min-height: 260px;
+    }
+}
+
+.acciones {
+
+    margin: 2rem 0;
+    text-align: left;
+    margin-left: 10.5%;
+}
